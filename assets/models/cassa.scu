@@ -1,0 +1,11 @@
+# Cassa di legno 1x1x1 m - Sculta-Pipe. Z in su, origine alla base (z=0).
+# Rigenera con: eval di questo file, poi export assets/models/cassa.glb (scene=true)
+
+corpo = box(1, 1, 1, at=(0, 0, 0.5)) | bevel(all, 0.04, segs=2)
+    | mat("cassa_corpo", color=(0.68, 0.52, 0.32), roughness=0.85)
+
+# Telaio: 4 montanti agli angoli + 2 fasce (basso e alto).
+telaio = union([box(0.18, 0.18, 1.02, at=(sx * 0.44, sy * 0.44, 0.5))
+        for sx in [-1, 1] for sy in [-1, 1]]
+    + [box(1.06, 1.06, 0.14, at=(0, 0, z)) for z in [0.08, 0.92]])
+    | mat("cassa_telaio", color=(0.42, 0.28, 0.15), roughness=0.85)

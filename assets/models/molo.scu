@@ -1,0 +1,17 @@
+# Molo di legno - Sculta-Pipe. Unita': metri. Z in su, lungo X (10 m), largo Y (2.7 m).
+# Rigenera con: eval di questo file, poi export assets/models/molo.glb (scene=true)
+
+# Assi del pavimento: 9 tavole affiancate, sommita' a z=1.61.
+assi = union([box(10, 0.3, 0.12, at=(0, -1.2 + 0.3 * i, 1.55)) for i in range(9)])
+    | mat("assi", color=(0.55, 0.38, 0.22), roughness=0.85)
+
+# Travi sotto il pavimento + longheroni laterali.
+travi = union([box(0.28, 3.0, 0.22, at=(x, 0, 1.38)) for x in [-4.5, -1.5, 1.5, 4.5]]
+    + [box(10, 0.18, 0.18, at=(0, y, 1.42)) for y in [-1.25, 1.25]])
+    | mat("travi", color=(0.40, 0.27, 0.15), roughness=0.85)
+
+# Pali che entrano in acqua.
+pali = union([cyl(0.15, 2.6, segs=10, at=(x, y, 0.35)) for (x, y) in
+    [(-4.6, -1.15), (-4.6, 1.15), (-1.6, -1.15), (-1.6, 1.15),
+     (1.6, -1.15), (1.6, 1.15), (4.6, -1.15), (4.6, 1.15)]])
+    | mat("pali", color=(0.33, 0.22, 0.13), roughness=0.9)

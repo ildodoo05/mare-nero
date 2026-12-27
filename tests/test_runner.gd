@@ -40,8 +40,17 @@ func run_tests() -> void:
 	if barca == null:
 		main.queue_free()
 		return
-	check(barca.get_node("ParteVisiva").get_child_count() >= 5,
-		"barca costruita in _ready (pezzi >= 5)")
+	check(barca.get_node_or_null("ParteVisiva/ModelloBarca") != null,
+		"barca GLB di Sculta istanziata nella scena barca")
+
+	# Modelli Sculta: GLB caricabili e molo con casse nella scena principale.
+	for percorso in ["res://assets/models/barca.glb", "res://assets/models/molo.glb",
+			"res://assets/models/cassa.glb"]:
+		check(load(percorso) != null, "GLB si carica: " + percorso)
+	var molo: Node = main.get_node_or_null("Molo")
+	check(molo != null and molo.get_node_or_null("Cassa1") != null
+		and molo.get_node_or_null("Cassa4") != null,
+		"molo presente con le casse")
 
 	# Avanti: W premuto per 2 secondi simulati -> la barca avanza verso -Z.
 	var z0 := barca.position.z

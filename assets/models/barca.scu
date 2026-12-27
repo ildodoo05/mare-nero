@@ -1,0 +1,35 @@
+# Barca a vela pirata - Sculta-Pipe. Unita': metri. Z in su, prua verso +X.
+# Rigenera con: eval di questo file, poi export assets/models/barca.glb (scene=true)
+
+# Scafo: profilo laterale (fianco) intersecato col profilo in pianta (piano).
+profilo_vista = fillet2d([(-3.0, 0.55, 0.25), (-2.6, 0.12, 0.2), (-0.5, 0.0, 0.3),
+    (1.2, 0.05, 0.3), (2.4, 0.45, 0.25), (3.0, 1.25, 0.18), (3.05, 1.5, 0.12),
+    (1.0, 1.32, 0.2), (-1.8, 1.28, 0.2), (-2.95, 1.35, 0.15)], segs=4)
+_fianco = extrude2d(profilo_vista, -1.05, 1.05, plane="xz")
+profilo_piano = fillet2d([(-3.0, -0.8, 0.2), (-1.0, -1.12, 0.3), (1.4, -1.02, 0.3),
+    (3.0, 0.0, 0.05), (1.4, 1.02, 0.3), (-1.0, 1.12, 0.3), (-3.0, 0.8, 0.2)], segs=4)
+_piano = extrude2d(profilo_piano, 0, 1.6, plane="xy")
+scafo = _fianco | intersect(_piano) | bevel(all, 0.04, segs=1)
+    | mat("legno_scafo", color=(0.42, 0.26, 0.14), roughness=0.75)
+
+# Coperta piu' chiara, poco piu' piccola dello scafo.
+profilo_coperta = fillet2d([(-2.64, -0.70, 0.18), (-0.88, -0.99, 0.26), (1.23, -0.90, 0.26),
+    (2.64, 0.0, 0.05), (1.23, 0.90, 0.26), (-0.88, 0.99, 0.26), (-2.64, 0.70, 0.18)], segs=4)
+coperta = extrude2d(profilo_coperta, 1.28, 1.40, plane="xy")
+    | mat("legno_coperta", color=(0.62, 0.45, 0.27), roughness=0.85)
+
+cabina = box(1.7, 1.3, 0.75, at=(-1.3, 0, 1.72)) | bevel(all, 0.06, segs=2)
+    | mat("cabina", color=(0.78, 0.65, 0.46), roughness=0.8)
+
+albero = cyl(0.07, 4.2, segs=12, at=(-0.3, 0, 3.25))
+    | mat("legno_scuro", color=(0.30, 0.18, 0.09), roughness=0.8)
+
+pennone = cyl(0.05, 3.3, segs=10) | rot(90, 0, 0) | move(-0.42, 0, 4.8)
+    | mat("legno_scuro", color=(0.30, 0.18, 0.09), roughness=0.8)
+
+vela = sheet([[(-0.48, -1.55, 2.15), (-0.48, 1.55, 2.15)],
+    [(-0.48, -1.30, 4.72), (-0.48, 1.30, 4.72)]], t=0.02)
+    | mat("vela", color=(0.90, 0.85, 0.72), roughness=0.9, double_sided=true)
+
+timone = box(0.55, 0.09, 1.05, at=(-3.25, 0, 0.85))
+    | mat("legno_scuro", color=(0.30, 0.18, 0.09), roughness=0.8)
