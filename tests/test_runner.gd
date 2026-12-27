@@ -82,5 +82,54 @@ func run_tests() -> void:
 			barca.position.z - isola.position.z).length()
 		check(dist >= 14.5, "la barca viene tenuta fuori dall'isola")
 
+	# Attracco: barca vicino al molo + E -> scende il pirata, camera su di lui.
+	var persona: Node3D = main.get_node_or_null("Persona")
+	check(persona != null and not bool(persona.get("attivo")),
+		"pirata presente ma non attivo")
+	if persona != null and molo != null:
+		var posto: Vector3 = (molo as Node3D).global_position \
+			+ (molo as Node3D).global_transform.basis * Vector3(3.2, 0, 3.1)
+		barca.global_position = Vector3(posto.x, 0.3, posto.z)
+		main.call("_premi_e")
+		check(bool(barca.get("attraccata")), "E attracca la barca al molo")
+		check(bool(persona.get("attivo")) and persona.visible,
+			"E fa scendere il pirata sul molo")
+		check(cam.get("bersaglio") == persona, "la telecamera segue il pirata")
+
+		# Cammino verso l'isola lungo il molo per 1 secondo simulato.
+		var verso_isola := isola.global_position - persona.global_position
+		verso_isola.y = 0.0
+		verso_isola = verso_isola.normalized()
+		var p0: Vector3 = persona.global_position
+		for i in 60:
+			persona.call("passo", 1.0 / 60.0, verso_isola)
+		check(persona.global_position.distance_to(p0) > 2.5, "il pirata cammina")
+		check(persona.position.y > 0.8, "il pirata resta sul suolo (molo/isola)")
+
+		# Le casse bloccano il cammino: niente passi attraverso i mobili.
+		var cassa1: Node3D = molo.get_node("Cassa1")
+		persona.global_position = cassa1.global_position + Vector3(0.5, 0, 0)
+		var verso_cassa := cassa1.global_position - persona.global_position
+		verso_cassa.y = 0.0
+		for i in 30:
+			persona.call("passo", 1.0 / 60.0, verso_cassa.normalized())
+		var dist_cassa := Vector2(persona.position.x - cassa1.global_position.x,
+			persona.position.z - cassa1.global_position.z).length()
+		check(dist_cassa >= 1.15, "il pirata non attraversa le casse")
+
+		# Risalita: pirata vicino alla barca + E.
+		persona.global_position = barca.global_position + Vector3(1, 1.5, 0)
+		main.call("_premi_e")
+		check(not bool(barca.get("attraccata")) and not bool(persona.get("attivo")),
+			"E risale sulla barca")
+		check(cam.get("bersaglio") == barca, "la telecamera torna sulla barca")
+
+	# Quote del terreno dell'isola.
+	if isola != null:
+		var q_centro: float = isola.call("quota", isola.global_position)
+		check(absf(q_centro - 1.85) < 0.01, "quota prato al centro dell'isola")
+		var q_riva: float = isola.call("quota", isola.global_position + Vector3(12, 0, 0))
+		check(q_riva > 0.2 and q_riva < 0.6, "quota spiaggia vicino alla riva")
+
 	main.queue_free()
 	await process_frame

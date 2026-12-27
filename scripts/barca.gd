@@ -11,6 +11,7 @@ const ATTRITO := 2.0
 const STERZO := deg_to_rad(50.0)
 
 var velocita := 0.0
+var attraccata := false
 var _tempo := 0.0
 
 @onready var visiva: Node3D = $ParteVisiva
@@ -27,6 +28,10 @@ func _physics_process(delta: float) -> void:
 ## Un passo di movimento. Separato dai tasti cosi' i test headless lo chiamano
 ## direttamente (in headless non si possono "premere" tasti veri).
 func muovi(delta: float, avanti: bool, indietro: bool, sinistra: bool, destra: bool) -> void:
+	if attraccata:
+		velocita = 0.0
+		_dondolio(delta)
+		return
 	if avanti:
 		velocita = move_toward(velocita, VEL_MAX, ACCEL * delta)
 	elif indietro:
@@ -57,6 +62,23 @@ func muovi(delta: float, avanti: bool, indietro: bool, sinistra: bool, destra: b
 				position.x = centro.x + spinta.x
 				position.z = centro.z + spinta.y
 
+	_dondolio(delta)
+
+
+## Attracca al posto del molo (chiamato da scripts/main.gd col tasto E).
+func attracca(posto: Vector3, yaw: float) -> void:
+	attraccata = true
+	velocita = 0.0
+	global_position = Vector3(posto.x, 0.3, posto.z)
+	rotation.y = yaw
+
+
+## Molla gli ormeggi: si torna a navigare.
+func salpa() -> void:
+	attraccata = false
+
+
+func _dondolio(delta: float) -> void:
 	_tempo += delta
 	visiva.position.y = sin(_tempo * 1.1) * 0.18
 	visiva.rotation.z = sin(_tempo * 0.9) * 0.04

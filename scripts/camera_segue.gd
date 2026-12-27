@@ -20,6 +20,12 @@ func _process(delta: float) -> void:
 	_aggiorna(delta, false)
 
 
+## Cambia bersaglio con aggancio immediato (barca <-> pirata a piedi).
+func imposta_bersaglio(nuovo: Node3D) -> void:
+	bersaglio = nuovo
+	_aggiorna(0.0, true)
+
+
 func _aggiorna(delta: float, immediato: bool) -> void:
 	if bersaglio == null:
 		return

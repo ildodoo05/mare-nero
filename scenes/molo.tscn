@@ -3,22 +3,27 @@
 [ext_resource type="PackedScene" path="res://assets/models/molo.glb" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/cassa.glb" id="2"]
 
-[node name="Molo" type="Node3D"]
+[node name="Molo" type="Node3D" groups=["moli"]]
+metadata/altezza_deck = 1.61
 
 [node name="ModelloMolo" parent="." instance=ExtResource("1")]
 
-[node name="Cassa1" parent="." instance=ExtResource("2")]
+[node name="Cassa1" parent="." instance=ExtResource("2") groups=["ostacoli"]]
+metadata/raggio = 0.85
 position = Vector3(-3.4, 1.61, -0.7)
 rotation = Vector3(0, 0.3, 0)
 
-[node name="Cassa2" parent="." instance=ExtResource("2")]
+[node name="Cassa2" parent="." instance=ExtResource("2") groups=["ostacoli"]]
+metadata/raggio = 0.85
 position = Vector3(-3.3, 1.61, 0.55)
 rotation = Vector3(0, -0.2, 0)
 
-[node name="Cassa3" parent="." instance=ExtResource("2")]
+[node name="Cassa3" parent="." instance=ExtResource("2") groups=["ostacoli"]]
+metadata/raggio = 0.85
 position = Vector3(-3.35, 2.67, -0.65)
 rotation = Vector3(0, 0.9, 0)
 
-[node name="Cassa4" parent="." instance=ExtResource("2")]
+[node name="Cassa4" parent="." instance=ExtResource("2") groups=["ostacoli"]]
+metadata/raggio = 0.85
 position = Vector3(3.8, 1.61, 0.6)
 rotation = Vector3(0, 0.15, 0)
