@@ -1,14 +1,19 @@
 class_name Persona
 extends Node3D
 ## Il pirata a piedi: attivo solo dopo l'attracco (vedi scripts/main.gd).
-## WASD muove rispetto alla telecamera; l'altezza segue molo/isola.
+## WASD muove rispetto alla telecamera, SHIFT corre, SPAZIO salta.
+## L'altezza segue molo/isola; il moto e' ammorbidito (accelerazione).
 
 const VELOCITA := 4.3
+const CORSA := 7.0
 const R_CAMMINABILE := 15.5
 
 var attivo := false
 var _cammino := 0.0
 var _ampiezza := 0.0
+var _vel := Vector3.ZERO
+var _vy := 0.0
+var _in_aria := false
 
 var _gamba_sx: Node3D
 var _gamba_dx: Node3D
@@ -38,34 +43,36 @@ func _physics_process(delta: float) -> void:
 	var destra := cam.global_transform.basis.x
 	destra.y = 0.0
 	destra = destra.normalized()
-	passo(delta, destra * x + avanti * z)
+	var velocita := CORSA if Input.is_physical_key_pressed(KEY_SHIFT) else VELOCITA
+	var salto := Input.is_physical_key_pressed(KEY_SPACE)
+	passo(delta, destra * x + avanti * z, velocita, salto)
 
 
-## Un passo di cammino in una direzione del mondo. Separato dai tasti
-## cosi' i test headless lo chiamano direttamente.
-func passo(delta: float, direzione: Vector3) -> void:
+## Un passo di cammino in una direzione del mondo, a una velocita' data.
+## Separato dai tasti cosi' i test headless lo chiamano direttamente.
+func passo(delta: float, direzione: Vector3, velocita_desiderata := VELOCITA,
+		salto := false) -> void:
 	var dir := direzione
 	dir.y = 0.0
-	var in_moto := dir.length() > 0.01
-	if in_moto:
-		dir = dir.normalized()
-		position += dir * VELOCITA * delta
-		# Guarda dove cammina (il modello guarda verso -Z a yaw 0).
-		var yaw_meta := atan2(-dir.x, -dir.z)
-		rotation.y = lerp_angle(rotation.y, yaw_meta, 1.0 - exp(-10.0 * delta))
-		_cammino += delta * VELOCITA * 2.2
+	var meta := Vector3.ZERO
+	if dir.length() > 0.01:
+		meta = dir.normalized() * velocita_desiderata
+	# Accelerazione dolce: si parte e ci si ferma senza scatti.
+	_vel = _vel.lerp(meta, 1.0 - exp(-8.0 * delta))
+	_vel.y = 0.0
+	position += _vel * delta
 
-		# Mai piu' lontano di cosi' dalla terra (niente passeggiate sul mare),
-		# tranne quando si e' sopra il molo.
+	var in_moto := _vel.length() > 0.4
+	if in_moto:
+		# Guarda dove cammina (il modello guarda verso -Z a yaw 0).
+		var yaw_meta := atan2(-_vel.x, -_vel.z)
+		rotation.y = lerp_angle(rotation.y, yaw_meta, 1.0 - exp(-10.0 * delta))
+		_cammino += delta * _vel.length() * 2.2
+
+		# Mai piu' lontano di cosi' dall'isola piu' vicina (niente passeggiate
+		# sul mare), tranne quando si e' sopra il molo.
 		if not _su_molo():
-			for isola in get_tree().get_nodes_in_group("isole"):
-				var centro := (isola as Node3D).global_position
-				var d := Vector2(position.x - centro.x, position.z - centro.z)
-				if d.length() > R_CAMMINABILE:
-					var spinta := d.normalized() * R_CAMMINABILE
-					position.x = centro.x + spinta.x
-					position.z = centro.z + spinta.y
-				break
+			_serra_all_isola_vicina()
 
 	# Le casse sono cerchi nel piano: il pirata ci gira intorno.
 	for ostacolo in get_tree().get_nodes_in_group("ostacoli"):
@@ -80,8 +87,21 @@ func passo(delta: float, direzione: Vector3) -> void:
 			position.z = centro_o.z + spinta_o.y
 
 	# Altezza: pavimento del molo, terreno dell'isola o acqua bassa.
+	# In aria (salto) vince la gravita', a terra si segue il suolo.
 	var quota := _quota()
-	position.y = lerpf(position.y, quota, 1.0 - exp(-12.0 * delta))
+	if _in_aria:
+		_vy -= 14.0 * delta
+		position.y += _vy * delta
+		if position.y <= quota:
+			position.y = quota
+			_vy = 0.0
+			_in_aria = false
+	elif salto:
+		_vy = 5.2
+		_in_aria = true
+		position.y += _vy * delta
+	else:
+		position.y = lerpf(position.y, quota, 1.0 - exp(-12.0 * delta))
 
 	# Animazione del cammino: gambe/braccia alternate, corpo su e giu'.
 	_ampiezza = move_toward(_ampiezza, 1.0 if in_moto else 0.0, 6.0 * delta)
@@ -91,6 +111,26 @@ func passo(delta: float, direzione: Vector3) -> void:
 	_braccio_sx.rotation.x = -s * 0.4
 	_braccio_dx.rotation.x = s * 0.4
 	corpo.position.y = absf(sin(_cammino)) * 0.05 * _ampiezza
+
+
+func _serra_all_isola_vicina() -> void:
+	var migliore: Node3D = null
+	var migliore_loc := Vector3.ZERO
+	var migliore_dist := INF
+	for isola in get_tree().get_nodes_in_group("isole"):
+		var loc := (isola as Node3D).to_local(global_position)
+		var dist := Vector2(loc.x, loc.z).length()
+		if dist < migliore_dist:
+			migliore_dist = dist
+			migliore = isola as Node3D
+			migliore_loc = loc
+	if migliore != null and migliore_dist > R_CAMMINABILE:
+		var loc2 := migliore_loc
+		loc2.x = Vector2(loc2.x, loc2.z).normalized().x * R_CAMMINABILE
+		loc2.z = Vector2(migliore_loc.x, migliore_loc.z).normalized().y * R_CAMMINABILE
+		var mondo := migliore.to_global(loc2)
+		position.x = mondo.x
+		position.z = mondo.z
 
 
 func _su_molo() -> bool:
@@ -106,10 +146,13 @@ func _quota() -> float:
 		var loc := (molo as Node3D).to_local(global_position)
 		if absf(loc.x) <= 5.0 and absf(loc.z) <= 1.5:
 			return molo.global_position.y + float(molo.get_meta("altezza_deck", 1.61))
+	var quota_migliore := -999.0
 	for isola in get_tree().get_nodes_in_group("isole"):
 		var q := (isola as Isola).quota(global_position)
-		if q > -900.0:
-			return q
+		if q > quota_migliore:
+			quota_migliore = q
+	if quota_migliore > -900.0:
+		return quota_migliore
 	return -0.3  # acqua bassa vicino alla riva
 
 
@@ -142,18 +185,40 @@ func _costruisci() -> void:
 	var giacca := Color(0.55, 0.20, 0.15)
 	var pantaloni := Color(0.20, 0.22, 0.38)
 	var nero := Color(0.10, 0.10, 0.12)
+	var cuoio := Color(0.45, 0.30, 0.16)
 
 	_gamba_sx = _arto(Vector3(-0.14, 0.9, 0), pantaloni)
 	_gamba_dx = _arto(Vector3(0.14, 0.9, 0), pantaloni)
+	for gamba in [_gamba_sx, _gamba_dx]:
+		var stivale := BoxMesh.new()
+		stivale.size = Vector3(0.24, 0.14, 0.36)
+		_parte(stivale, nero, Vector3(0, -0.82, -0.05), gamba)
+
 	_braccio_sx = _arto(Vector3(-0.42, 1.42, 0), giacca)
 	_braccio_sx.scale = Vector3(0.75, 0.85, 0.8)
 	_braccio_dx = _arto(Vector3(0.42, 1.42, 0), giacca)
 	_braccio_dx.scale = Vector3(0.75, 0.85, 0.8)
+	for braccio in [_braccio_sx, _braccio_dx]:
+		var mano := SphereMesh.new()
+		mano.radius = 0.11
+		mano.height = 0.22
+		_parte(mano, pelle, Vector3(0, -0.8, 0), braccio)
 
 	var torso := CapsuleMesh.new()
 	torso.radius = 0.30
 	torso.height = 1.05
 	_parte(torso, giacca, Vector3(0, 1.25, 0), corpo)
+
+	var cintura := CylinderMesh.new()
+	cintura.top_radius = 0.33
+	cintura.bottom_radius = 0.33
+	cintura.height = 0.14
+	cintura.radial_segments = 16
+	_parte(cintura, nero, Vector3(0, 1.02, 0), corpo)
+
+	var zaino := BoxMesh.new()
+	zaino.size = Vector3(0.38, 0.48, 0.20)
+	_parte(zaino, cuoio, Vector3(0, 1.32, 0.34), corpo)
 
 	var testa := SphereMesh.new()
 	testa.radius = 0.27
@@ -163,6 +228,11 @@ func _costruisci() -> void:
 	var naso := BoxMesh.new()
 	naso.size = Vector3(0.1, 0.1, 0.1)
 	_parte(naso, pelle, Vector3(0, 1.95, -0.27), corpo)
+
+	var sciarpa := TorusMesh.new()
+	sciarpa.inner_radius = 0.17
+	sciarpa.outer_radius = 0.30
+	_parte(sciarpa, Color(0.75, 0.25, 0.20), Vector3(0, 1.72, 0), corpo)
 
 	var falda := CylinderMesh.new()
 	falda.top_radius = 0.42
@@ -175,3 +245,10 @@ func _costruisci() -> void:
 	cappello.bottom_radius = 0.30
 	cappello.height = 0.30
 	_parte(cappello, nero, Vector3(0, 2.33, 0), corpo)
+
+	var fascia := CylinderMesh.new()
+	fascia.top_radius = 0.305
+	fascia.bottom_radius = 0.315
+	fascia.height = 0.09
+	fascia.radial_segments = 16
+	_parte(fascia, Color(0.75, 0.25, 0.20), Vector3(0, 2.24, 0), corpo)

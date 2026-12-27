@@ -42,6 +42,7 @@ func run_tests() -> void:
 		return
 	check(barca.get_node_or_null("ParteVisiva/ModelloBarca") != null,
 		"barca GLB di Sculta istanziata nella scena barca")
+	check(barca.get_node_or_null("Scuia") != null, "scia della barca presente")
 
 	# Modelli Sculta: GLB caricabili e molo con casse nella scena principale.
 	for percorso in ["res://assets/models/barca.glb", "res://assets/models/molo.glb",
@@ -130,6 +131,46 @@ func run_tests() -> void:
 		check(absf(q_centro - 1.85) < 0.01, "quota prato al centro dell'isola")
 		var q_riva: float = isola.call("quota", isola.global_position + Vector3(12, 0, 0))
 		check(q_riva > 0.2 and q_riva < 0.6, "quota spiaggia vicino alla riva")
+
+	# Isole grandi: gruppo, quota e limite di cammino sull'isola piu' vicina.
+	check(main.get_tree().get_nodes_in_group("isole").size() >= 3,
+		"tre isole nel mondo")
+	var grande: Node3D = main.get_node_or_null("IsolaGrande")
+	var pirata: Node3D = main.get_node_or_null("Persona")
+	if grande != null and pirata != null:
+		var q_grande: float = grande.call("quota", grande.global_position)
+		check(absf(q_grande - 3.7) < 0.01, "quota centro isola grande (scala y 2.0)")
+		# Spiaggia: barca vicino alla riva grande + E -> sbarco sulla sabbia.
+		barca.global_position = grande.global_position + Vector3(33, 0.3, 0)
+		main.call("_premi_e")
+		check(bool(barca.get("attraccata")) and bool(pirata.get("attivo")),
+			"E arena la barca e sbarca sulla spiaggia")
+		check(pirata.position.y > 0.2, "il pirata nasce sulla sabbia")
+		pirata.global_position = barca.global_position + Vector3(1, 1.5, 0)
+		main.call("_premi_e")
+		check(not bool(barca.get("attraccata")), "E risale anche dalla spiaggia")
+		pirata.global_position = grande.global_position + Vector3(40, 2, 0)
+		pirata.call("passo", 1.0 / 60.0, Vector3.ZERO)
+		var d_grande := Vector2(pirata.position.x - grande.position.x,
+			pirata.position.z - grande.position.z).length()
+		check(d_grande <= 34.5, "cammino limitato all'isola grande vicina")
+		# Salto: 0.2 s dopo il lancio il pirata e' piu' alto del suolo.
+		for i in 30:
+			pirata.call("passo", 1.0 / 60.0, Vector3.ZERO)
+		var y0: float = pirata.position.y
+		for i in 12:
+			pirata.call("passo", 1.0 / 60.0, Vector3.ZERO, 4.3, true)
+		check(pirata.position.y > y0 + 0.3, "il pirata salta")
+		for i in 40:
+			pirata.call("passo", 1.0 / 60.0, Vector3.ZERO)
+		# Corsa: a 7 m/s per 1 s fa piu' strada che camminando.
+		var verso_centro := grande.global_position - pirata.global_position
+		verso_centro.y = 0.0
+		var p_corsa: Vector3 = pirata.global_position
+		for i in 60:
+			pirata.call("passo", 1.0 / 60.0, verso_centro.normalized(), 7.0)
+		check(pirata.global_position.distance_to(p_corsa) > 5.0,
+			"il pirata corre (passo a 7 m/s)")
 
 	main.queue_free()
 	await process_frame

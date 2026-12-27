@@ -1,20 +1,23 @@
 extends Node3D
 ## Barca a vela: si muove con WASD; il modello visibile e' il GLB di Sculta
 ## (assets/models/barca.glb, istanza in scenes/barca.tscn sotto ParteVisiva).
-## Il nodo radice fa solo yaw+posizione; il dondolio sta in ParteVisiva,
-## cosi' il movimento resta piatto sull'acqua (y della radice fissa).
+## Il nodo radice fa solo yaw+posizione; beccheggio/rollio/heave stanno in
+## ParteVisiva e campionano le stesse onde dello shader del mare (_onda).
+## Il nodo Scuia (piano trasparente dietro la poppa) e' la scia di schiuma.
 
 const VEL_MAX := 10.5
 const VEL_RETRO := -2.5
-const ACCEL := 6.5
+const ACCEL := 5.0
 const ATTRITO := 2.0
 const STERZO := deg_to_rad(50.0)
 
 var velocita := 0.0
 var attraccata := false
 var _tempo := 0.0
+var _sterzo := 0.0
 
 @onready var visiva: Node3D = $ParteVisiva
+@onready var scia: MeshInstance3D = $Scuia
 
 
 func _physics_process(delta: float) -> void:
@@ -30,7 +33,9 @@ func _physics_process(delta: float) -> void:
 func muovi(delta: float, avanti: bool, indietro: bool, sinistra: bool, destra: bool) -> void:
 	if attraccata:
 		velocita = 0.0
+		_sterzo = 0.0
 		_dondolio(delta)
+		_aggiorna_scia()
 		return
 	if avanti:
 		velocita = move_toward(velocita, VEL_MAX, ACCEL * delta)
@@ -39,10 +44,12 @@ func muovi(delta: float, avanti: bool, indietro: bool, sinistra: bool, destra: b
 	else:
 		velocita = move_toward(velocita, 0.0, ATTRITO * delta)
 
-	var sterzo := (1.0 if sinistra else 0.0) - (1.0 if destra else 0.0)
+	# Sterzo ammorbidito: il timone non scatta da un lato all'altro.
+	var sterzo_base := (1.0 if sinistra else 0.0) - (1.0 if destra else 0.0)
+	_sterzo = lerpf(_sterzo, sterzo_base, 1.0 - exp(-8.0 * delta))
 	# Si gira poco da fermo, bene in moto (timone + vela).
 	var fattore := clampf(absf(velocita) / 3.0, 0.15, 1.0)
-	rotate_y(sterzo * STERZO * fattore * delta)
+	rotate_y(_sterzo * STERZO * fattore * delta)
 
 	# Avanti nel senso della barca: (0,0,-1) ruotato dello yaw.
 	var dir := Vector3(-sin(rotation.y), 0.0, -cos(rotation.y))
@@ -63,6 +70,7 @@ func muovi(delta: float, avanti: bool, indietro: bool, sinistra: bool, destra: b
 				position.z = centro.z + spinta.y
 
 	_dondolio(delta)
+	_aggiorna_scia()
 
 
 ## Attracca al posto del molo (chiamato da scripts/main.gd col tasto E).
@@ -78,8 +86,34 @@ func salpa() -> void:
 	attraccata = false
 
 
+## Altezza dell'onda del mare in un punto del mondo: stessa formula
+## dello shader (shaders/mare.gdshader), ampiezza 0.24, frequenze 0.35/0.27.
+func _onda(x: float, z: float) -> float:
+	return sin(x * 0.35 + _tempo * 1.6) * 0.24 + cos(z * 0.27 + _tempo * 1.15) * 0.24
+
+
 func _dondolio(delta: float) -> void:
 	_tempo += delta
-	visiva.position.y = sin(_tempo * 1.1) * 0.18
-	visiva.rotation.z = sin(_tempo * 0.9) * 0.04
-	visiva.rotation.x = sin(_tempo * 0.7 + 1.0) * 0.03
+	# Campiona l'onda a prua/popa e ai fianchi, come farebbe lo scafo vero.
+	var avanti := Vector3(-sin(rotation.y), 0, -cos(rotation.y))
+	var lato := Vector3(cos(rotation.y), 0, -sin(rotation.y))
+	var p := global_position
+	var h_prua := _onda(p.x + avanti.x * 2.2, p.z + avanti.z * 2.2)
+	var h_poppa := _onda(p.x - avanti.x * 2.2, p.z - avanti.z * 2.2)
+	var h_destra := _onda(p.x + lato.x * 1.2, p.z + lato.z * 1.2)
+	var h_sinistra := _onda(p.x - lato.x * 1.2, p.z - lato.z * 1.2)
+	var h_media := (h_prua + h_poppa + h_destra + h_sinistra) * 0.25
+	visiva.position.y = h_media * 0.75
+	visiva.rotation.x = atan2(h_prua - h_poppa, 4.4) * 0.8
+	# Rollio d'onda + sbandamento quando si gira (vela che tira).
+	var fattore := clampf(absf(velocita) / 3.0, 0.0, 1.0)
+	var sbandamento := -_sterzo * fattore * 0.10
+	visiva.rotation.z = atan2(h_destra - h_sinistra, 2.4) * 0.8 + sbandamento
+
+
+func _aggiorna_scia() -> void:
+	var f := clampf(absf(velocita) / VEL_MAX, 0.0, 1.0)
+	scia.visible = f > 0.25
+	scia.scale = Vector3(0.6 + f * 0.7, 1, 0.3 + f)
+	# Il bordo anteriore resta attaccato alla poppa (z=+3 in locale).
+	scia.position.z = 2.8 + 3.5 * scia.scale.z

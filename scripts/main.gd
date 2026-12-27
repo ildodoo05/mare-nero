@@ -32,6 +32,35 @@ func _premi_e() -> void:
 		+ molo.global_transform.basis * Vector3(3.2, 0, 3.1)
 	if _distanza_xz(barca.global_position, posto) < DIST_ATTRAcco:
 		_scendi(posto)
+		return
+
+	# Spiaggia: vicino alla riva di un'isola (coordinate locali 13-17,
+	# appena fuori dal cerchio di collisione della barca) ci si arena
+	# e si sbarca sulla sabbia. Vale per tutte le isole, non solo il porto.
+	for isola in get_tree().get_nodes_in_group("isole"):
+		var loc := (isola as Node3D).to_local(barca.global_position)
+		var r_loc := Vector2(loc.x, loc.z)
+		if r_loc.length() >= 13.0 and r_loc.length() <= 17.0:
+			_spiaggia(isola as Node3D, r_loc.normalized())
+			return
+
+
+func _spiaggia(isola: Node3D, dir_loc: Vector2) -> void:
+	var fuori := barca.global_position - isola.global_position
+	fuori.y = 0.0
+	fuori = fuori.normalized()
+	# Prua verso l'isola: forward(-sin,yaw,-cos) = -fuori.
+	var yaw := atan2(fuori.x, fuori.z)
+	var posto := isola.to_global(Vector3(dir_loc.x * 13.8, 0, dir_loc.y * 13.8))
+	barca.call("attracca", posto, yaw)
+
+	var arrivo := isola.to_global(Vector3(dir_loc.x * 12.4, 0, dir_loc.y * 12.4))
+	persona.global_position = Vector3(arrivo.x,
+		float(isola.call("quota", arrivo)), arrivo.z)
+	persona.rotation.y = yaw
+	persona.set("attivo", true)
+	persona.visible = true
+	telecamera.call("imposta_bersaglio", persona)
 
 
 func _scendi(posto: Vector3) -> void:
