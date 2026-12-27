@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/mare.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/barca.tscn" id="2"]
@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://scenes/molo.tscn" id="5"]
 [ext_resource type="Script" path="res://scripts/main.gd" id="6"]
 [ext_resource type="PackedScene" path="res://scenes/persona.tscn" id="7"]
+[ext_resource type="Script" path="res://scripts/ciclo_giorno.gd" id="8"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_1"]
 sky_top_color = Color(0.1, 0.3, 0.62, 1)
@@ -73,6 +74,10 @@ directional_shadow_max_distance = 300.0
 
 [node name="Ambiente" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_1")
+
+[node name="CicloGiorno" type="Node3D" parent="."]
+script = ExtResource("8")
+fase = 0.43
 
 [node name="Telecamera" type="Camera3D" parent="."]
 current = true

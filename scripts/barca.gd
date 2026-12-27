@@ -20,6 +20,42 @@ var _sterzo := 0.0
 @onready var scia: MeshInstance3D = $Scuia
 
 
+func _ready() -> void:
+	_ritocchi_cartoon()
+
+
+## Palette morbida + contorno leggero su tutte le parti del GLB.
+func _ritocchi_cartoon() -> void:
+	var contorno := ShaderMaterial.new()
+	contorno.shader = load("res://shaders/contorno.gdshader")
+	contorno.set_shader_parameter("larghezza", 0.025)
+	var parti: Array = []
+	_trova_mesh(visiva, parti)
+	for mi in parti:
+		if DisplayServer.get_name() != "headless":
+			(mi as MeshInstance3D).material_overlay = contorno
+	_imposta_colore("scafo", Color(0.45, 0.29, 0.17))
+	_imposta_colore("coperta", Color(0.70, 0.54, 0.34))
+	_imposta_colore("cabina", Color(0.82, 0.70, 0.52))
+	_imposta_colore("vela", Color(0.96, 0.91, 0.80))
+
+
+func _trova_mesh(n: Node, out: Array) -> void:
+	if n is MeshInstance3D:
+		out.append(n)
+	for c in n.get_children():
+		_trova_mesh(c, out)
+
+
+func _imposta_colore(nome: String, colore: Color) -> void:
+	var nodo := visiva.find_child(nome, true, false) as MeshInstance3D
+	if nodo != null:
+		var m := StandardMaterial3D.new()
+		m.albedo_color = colore
+		m.roughness = 0.65
+		nodo.material_override = m
+
+
 func _physics_process(delta: float) -> void:
 	var avanti := Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP)
 	var indietro := Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN)

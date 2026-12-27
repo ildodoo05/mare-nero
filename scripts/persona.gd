@@ -14,6 +14,8 @@ var _ampiezza := 0.0
 var _vel := Vector3.ZERO
 var _vy := 0.0
 var _in_aria := false
+var _tempo_anim := 0.0
+var _mat_contorno: ShaderMaterial
 
 var _gamba_sx: Node3D
 var _gamba_dx: Node3D
@@ -103,13 +105,25 @@ func passo(delta: float, direzione: Vector3, velocita_desiderata := VELOCITA,
 	else:
 		position.y = lerpf(position.y, quota, 1.0 - exp(-12.0 * delta))
 
-	# Animazione del cammino: gambe/braccia alternate, corpo su e giu'.
+	# Animazione: cammino/corsa alternati, posa di salto in aria,
+	# sporgenza in avanti correndo, respiro da fermo.
+	_tempo_anim += delta
 	_ampiezza = move_toward(_ampiezza, 1.0 if in_moto else 0.0, 6.0 * delta)
-	var s := sin(_cammino) * _ampiezza
-	_gamba_sx.rotation.x = s * 0.55
-	_gamba_dx.rotation.x = -s * 0.55
-	_braccio_sx.rotation.x = -s * 0.4
-	_braccio_dx.rotation.x = s * 0.4
+	if _in_aria:
+		_gamba_sx.rotation.x = 0.8
+		_gamba_dx.rotation.x = -0.5
+		_braccio_sx.rotation.x = 2.4
+		_braccio_dx.rotation.x = 2.2
+	else:
+		var s := sin(_cammino) * _ampiezza
+		_gamba_sx.rotation.x = s * 0.55
+		_gamba_dx.rotation.x = -s * 0.55
+		_braccio_sx.rotation.x = -s * 0.45
+		_braccio_dx.rotation.x = s * 0.45
+	var corsa := clampf(_vel.length() / CORSA, 0.0, 1.0)
+	corpo.rotation.x = -corsa * 0.16
+	var respiro := 1.0 + sin(_tempo_anim * 2.0) * 0.015 * (1.0 - _ampiezza)
+	corpo.scale = Vector3(1, respiro, 1)
 	corpo.position.y = absf(sin(_cammino)) * 0.05 * _ampiezza
 
 
@@ -165,6 +179,12 @@ func _parte(mesh: Mesh, colore: Color, pos: Vector3, parent: Node3D) -> MeshInst
 	m.albedo_color = colore
 	m.roughness = 0.85
 	mi.material_override = m
+	if _mat_contorno == null:
+		_mat_contorno = ShaderMaterial.new()
+		_mat_contorno.shader = load("res://shaders/contorno.gdshader")
+		_mat_contorno.set_shader_parameter("larghezza", 0.02)
+	if DisplayServer.get_name() != "headless":
+		mi.material_overlay = _mat_contorno
 	mi.position = pos
 	parent.add_child(mi)
 	return mi

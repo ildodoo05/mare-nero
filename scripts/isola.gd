@@ -1,6 +1,7 @@
 class_name Isola
 extends Node3D
-## Terreno dell'isola + decorazioni procedurali (palme, alberi, rocce, cespugli).
+## Terreno dell'isola + decorazioni (modelli Kenney CC0 in
+## assets/external/kenney-nature + ciuffi/fiori del codice).
 ## Le quote sono in coordinate locali della scena isola.tscn: istanziando la
 ## scena con scale diverse (vedi main) il terreno si ingrandisce, quota() resta
 ## valida perche' to_local() tiene gia' conto della scala del nodo.
@@ -13,8 +14,25 @@ const R_RIVA := 13.2
 const Y_PRATO := 1.85
 const Y_FIANCO := 0.95
 
+const MODELLI := {
+	"palma": "res://assets/external/kenney-nature/tree_palm.obj",
+	"palma_curva": "res://assets/external/kenney-nature/tree_palmBend.obj",
+	"palma_alta": "res://assets/external/kenney-nature/tree_palmTall.obj",
+	"albero": "res://assets/external/kenney-nature/tree_default.obj",
+	"albero2": "res://assets/external/kenney-nature/tree_oak.obj",
+	"cespuglio": "res://assets/external/kenney-nature/plant_bushLarge.obj",
+	"roccia": "res://assets/external/kenney-nature/rock_largeB.obj",
+	"roccia_p": "res://assets/external/kenney-nature/rock_smallA.obj",
+}
+
 @export var seme := 7
 @export var densita := 1.0
+
+var _decor: Node3D
+var _rng := RandomNumberGenerator.new()
+var _mesh_cache := {}
+
+var _mat_erba := _materiale(Color(0.32, 0.62, 0.26))
 
 
 func _ready() -> void:
@@ -42,24 +60,26 @@ func _quota_r(r: float) -> float:
 	return -0.9 + 2.52 * sqrt(maxf(0.0, 1.0 - t * t))
 
 
-# --- Decorazioni procedurali ---
-
-var _decor: Node3D
-var _rng := RandomNumberGenerator.new()
-
-var _mat_tronco := _materiale(Color(0.42, 0.28, 0.15))
-var _mat_foglia := _materiale(Color(0.18, 0.45, 0.20))
-var _mat_foglia2 := _materiale(Color(0.25, 0.55, 0.24))
-var _mat_roccia := _materiale(Color(0.48, 0.48, 0.50))
-var _mat_cespuglio := _materiale(Color(0.16, 0.40, 0.18))
-var _mat_erba := _materiale(Color(0.32, 0.62, 0.26))
-
+# --- Decorazioni ---
 
 static func _materiale(colore: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = colore
 	m.roughness = 0.9
 	return m
+
+
+var _mat_contorno_unico: ShaderMaterial
+
+
+func _contorno(_larghezza: float) -> ShaderMaterial:
+	# Un solo materiale per tutti gli alberi: larghezza fissa in spazio
+	# modello (0.012 x scala istanza ~4 = contorno di ~5 cm nel mondo).
+	if _mat_contorno_unico == null:
+		_mat_contorno_unico = ShaderMaterial.new()
+		_mat_contorno_unico.shader = load("res://shaders/contorno.gdshader")
+		_mat_contorno_unico.set_shader_parameter("larghezza", 0.012)
+	return _mat_contorno_unico
 
 
 func _pezzo(mesh: Mesh, mat: Material, pos: Vector3, parent: Node3D,
@@ -71,6 +91,35 @@ func _pezzo(mesh: Mesh, mat: Material, pos: Vector3, parent: Node3D,
 	mi.rotation = rot
 	mi.scale = scl
 	parent.add_child(mi)
+	return mi
+
+
+## Modello Kenney (OBJ, base a terra): scala in metri veri nel mondo.
+## Tinte morbide per superficie (i colori del pacchetto sono troppo accesi):
+## alberi = [tronco, foglie], cespuglio = [foglie], rocce = [grigio, chiaro, muschio].
+func _modello(nome: String, pos: Vector3, scala: float) -> MeshInstance3D:
+	if not _mesh_cache.has(nome):
+		_mesh_cache[nome] = load(MODELLI[nome])
+	var mi := MeshInstance3D.new()
+	mi.mesh = _mesh_cache[nome]
+	var tinte: Array
+	if nome.begins_with("roccia"):
+		tinte = [Color(0.52, 0.50, 0.47), Color(0.64, 0.62, 0.58), Color(0.42, 0.56, 0.36)]
+	elif nome == "cespuglio":
+		tinte = [Color(0.34, 0.60, 0.32)]
+	else:
+		tinte = [Color(0.52, 0.36, 0.23), Color(0.38, 0.64, 0.34)]
+	for i in mi.mesh.get_surface_count():
+		var m := StandardMaterial3D.new()
+		m.albedo_color = tinte[min(i, tinte.size() - 1)]
+		m.roughness = 0.9
+		mi.set_surface_override_material(i, m)
+	mi.position = pos
+	mi.scale = Vector3.ONE * scala
+	mi.rotation.y = _rng.randf_range(0.0, TAU)
+	if DisplayServer.get_name() != "headless":
+		mi.material_overlay = _contorno(0.035 / scala)
+	_decor.add_child(mi)
 	return mi
 
 
@@ -89,34 +138,19 @@ func _costruisci_decorazioni(decor: Node3D) -> void:
 	_rng.seed = seme
 	var d := densita
 
-	# Palme: tronco inclinato + 5 fronde piatte al vento.
-	var n_palme := int(round(4.0 * d))
-	for i in n_palme:
-		_palme(_punto(2.0, 6.8), _rng.randf_range(0.85, 1.2))
-	# Alberi tondi: tronco + due chiome.
-	for i in int(round(3.0 * d)):
-		_albero_tondo(_punto(1.5, 6.5))
-	# Rocce sulla sabbia e sul prato.
+	var palme := ["palma_alta", "palma", "palma_curva"]
 	for i in int(round(5.0 * d)):
-		var p := _punto(8.5, 12.5)
-		var roccia := SphereMesh.new()
-		roccia.radius = _rng.randf_range(0.7, 1.5)
-		roccia.height = roccia.radius * 2.0
-		roccia.radial_segments = 10
-		roccia.rings = 6
-		_pezzo(roccia, _mat_roccia, p + Vector3(0, roccia.radius * 0.25, 0), decor,
-			Vector3(0, _rng.randf_range(0, TAU), 0),
-			Vector3(1, _rng.randf_range(0.5, 0.8), 1))
-	# Cespugli, ciuffi d'erba e fiorellini sul prato.
+		_modello(palme[i % palme.size()], _punto(2.0, 6.8), _rng.randf_range(3.4, 4.6))
+	for i in int(round(4.0 * d)):
+		var nome2 := "albero" if i % 2 == 0 else "albero2"
+		_modello(nome2, _punto(1.5, 6.5), _rng.randf_range(3.0, 4.0))
 	for i in int(round(6.0 * d)):
-		var cespo := SphereMesh.new()
-		cespo.radius = _rng.randf_range(0.5, 0.9)
-		cespo.height = cespo.radius * 2.0
-		cespo.radial_segments = 12
-		cespo.rings = 6
-		var pc := _punto(3.0, 7.2)
-		_pezzo(cespo, _mat_cespuglio, pc + Vector3(0, cespo.radius * 0.4, 0), decor,
-			Vector3.ZERO, Vector3(1, 0.65, 1))
+		_modello("cespuglio", _punto(3.0, 7.2), _rng.randf_range(2.2, 3.4))
+	for i in int(round(5.0 * d)):
+		var nome3 := "roccia" if i % 2 == 0 else "roccia_p"
+		_modello(nome3, _punto(8.5, 12.5), _rng.randf_range(1.8, 2.8))
+
+	# Ciuffi d'erba e fiorellini sul prato (forme arrotondate del codice).
 	for i in int(round(20.0 * d)):
 		var ciuffo := CylinderMesh.new()
 		ciuffo.top_radius = 0.02
@@ -124,7 +158,7 @@ func _costruisci_decorazioni(decor: Node3D) -> void:
 		ciuffo.height = 0.5
 		ciuffo.radial_segments = 6
 		var pe := _punto(1.0, 7.4)
-		_pezzo(ciuffo, _mat_erba, pe + Vector3(0, 0.22, 0), decor,
+		_pezzo(ciuffo, _mat_erba, pe + Vector3(0, 0.22 * scale.y, 0), decor,
 			Vector3(_rng.randf_range(-0.15, 0.15), 0, _rng.randf_range(-0.15, 0.15)))
 	for i in int(round(12.0 * d)):
 		var fiore := SphereMesh.new()
@@ -135,51 +169,4 @@ func _costruisci_decorazioni(decor: Node3D) -> void:
 		var colori := [Color(0.9, 0.3, 0.3), Color(0.95, 0.8, 0.25), Color(0.7, 0.4, 0.9)]
 		var pf := _punto(1.5, 7.4)
 		_pezzo(fiore, _materiale(colori[_rng.randi_range(0, 2)]),
-			pf + Vector3(0, 0.2, 0), decor)
-
-
-func _palme(base: Vector3, scala: float) -> void:
-	var pivot := Node3D.new()
-	pivot.position = base
-	pivot.rotation.y = _rng.randf_range(0, TAU)
-	pivot.rotation.z = _rng.randf_range(0.1, 0.28)
-	pivot.scale = Vector3.ONE * scala
-	_decor.add_child(pivot)
-	var tronco := CylinderMesh.new()
-	tronco.top_radius = 0.14
-	tronco.bottom_radius = 0.24
-	tronco.height = 3.8
-	tronco.radial_segments = 8
-	_pezzo(tronco, _mat_tronco, Vector3(0, 1.9, 0), pivot)
-	var cima := Node3D.new()
-	cima.position = Vector3(0, 3.8, 0)
-	pivot.add_child(cima)
-	for k in 5:
-		var fronda_pivot := Node3D.new()
-		fronda_pivot.rotation.y = TAU * float(k) / 5.0 + _rng.randf_range(-0.2, 0.2)
-		cima.add_child(fronda_pivot)
-		var fronda := BoxMesh.new()
-		fronda.size = Vector3(2.3, 0.06, 0.55)
-		_pezzo(fronda, _mat_foglia, Vector3(1.05, -0.18, 0), fronda_pivot,
-			Vector3(0, 0, -0.28))
-
-
-func _albero_tondo(base: Vector3) -> void:
-	var tronco := CylinderMesh.new()
-	tronco.top_radius = 0.16
-	tronco.bottom_radius = 0.26
-	tronco.height = 2.2
-	tronco.radial_segments = 8
-	_pezzo(tronco, _mat_tronco, base + Vector3(0, 1.1, 0), _decor)
-	var chioma := SphereMesh.new()
-	chioma.radius = 1.25
-	chioma.height = 2.5
-	chioma.radial_segments = 12
-	chioma.rings = 8
-	_pezzo(chioma, _mat_foglia2, base + Vector3(0, 2.9, 0), _decor)
-	var chioma2 := SphereMesh.new()
-	chioma2.radius = 0.85
-	chioma2.height = 1.7
-	chioma2.radial_segments = 12
-	chioma2.rings = 8
-	_pezzo(chioma2, _mat_foglia, base + Vector3(0.8, 2.3, 0.3), _decor)
+			pf + Vector3(0, 0.2 * scale.y, 0), decor)
