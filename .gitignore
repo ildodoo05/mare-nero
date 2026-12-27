@@ -1,0 +1,19 @@
+# Godot 4 — cartella generata dall'editor (mai commitare)
+.godot/
+.import/
+
+# Export/build: la cartella builds/ si crea per le prove, non va nel repo
+# (export_presets.cfg invece resta nel repo: profili uguali per entrambi)
+export.cfg
+/builds/
+
+# File temporanei di Godot e dell'editor
+*~
+*.tmp
+
+# Sistemi operativi / editor vari
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
