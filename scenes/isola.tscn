@@ -1,0 +1,98 @@
+[gd_scene load_steps=13 format=3]
+
+[sub_resource type="StandardMaterial3D" id="MatSabbia"]
+albedo_color = Color(0.80, 0.67, 0.43, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="MatErba"]
+albedo_color = Color(0.28, 0.52, 0.24, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="MatTronco"]
+albedo_color = Color(0.42, 0.28, 0.15, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="MatFoglia"]
+albedo_color = Color(0.18, 0.45, 0.20, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="MatRoccia"]
+albedo_color = Color(0.45, 0.45, 0.47, 1)
+roughness = 0.95
+
+[sub_resource type="SphereMesh" id="MeshSabbia"]
+material = SubResource("MatSabbia")
+radius = 14.0
+height = 28.0
+radial_segments = 32
+rings = 16
+
+[sub_resource type="CylinderMesh" id="MeshErba"]
+material = SubResource("MatErba")
+top_radius = 7.5
+bottom_radius = 9.5
+height = 1.4
+radial_segments = 24
+
+[sub_resource type="CylinderMesh" id="MeshTronco"]
+material = SubResource("MatTronco")
+top_radius = 0.22
+bottom_radius = 0.34
+height = 4.6
+radial_segments = 10
+
+[sub_resource type="SphereMesh" id="MeshChioma"]
+material = SubResource("MatFoglia")
+radius = 1.9
+height = 3.8
+radial_segments = 16
+rings = 8
+
+[sub_resource type="SphereMesh" id="MeshRoccia"]
+material = SubResource("MatRoccia")
+radius = 2.0
+height = 4.0
+radial_segments = 12
+rings = 8
+
+[node name="Isola" type="Node3D" groups=["isole"]]
+metadata/raggio = 12.6
+
+[node name="Sabbia" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.9, 0)
+scale = Vector3(1, 0.18, 1)
+mesh = SubResource("MeshSabbia")
+
+[node name="Erba" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.15, 0)
+mesh = SubResource("MeshErba")
+
+[node name="Roccia1" type="MeshInstance3D" parent="."]
+position = Vector3(11.5, 0.0, 4.0)
+scale = Vector3(1, 0.6, 1)
+mesh = SubResource("MeshRoccia")
+
+[node name="Roccia2" type="MeshInstance3D" parent="."]
+position = Vector3(-10.5, -0.2, -6.0)
+scale = Vector3(0.7, 0.45, 0.7)
+mesh = SubResource("MeshRoccia")
+
+[node name="Palma1Tronco" type="MeshInstance3D" parent="."]
+position = Vector3(-3.4, 4.05, 2.0)
+rotation = Vector3(0, 0, 0.18)
+mesh = SubResource("MeshTronco")
+
+[node name="Palma1Chioma" type="MeshInstance3D" parent="."]
+position = Vector3(-4.2, 6.45, 2.0)
+scale = Vector3(1.35, 0.45, 1.35)
+mesh = SubResource("MeshChioma")
+
+[node name="Palma2Tronco" type="MeshInstance3D" parent="."]
+position = Vector3(4.2, 3.85, -3.0)
+rotation = Vector3(-0.14, 0, -0.1)
+mesh = SubResource("MeshTronco")
+
+[node name="Palma2Chioma" type="MeshInstance3D" parent="."]
+position = Vector3(4.7, 6.15, -3.6)
+scale = Vector3(1.1, 0.4, 1.1)
+mesh = SubResource("MeshChioma")

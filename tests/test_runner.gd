@@ -63,5 +63,15 @@ func run_tests() -> void:
 		check(cam.global_position.distance_to(barca.global_position) > 5.0,
 			"telecamera segue a distanza dalla barca")
 
+	# Isola: presente nel gruppo, e la barca non la attraversa.
+	var isola: Node3D = main.get_node_or_null("Isola")
+	check(isola != null, "isola presente nella scena principale")
+	if isola != null:
+		barca.global_position = isola.global_position
+		barca.call("muovi", 1.0 / 60.0, false, false, false, false)
+		var dist := Vector2(barca.position.x - isola.position.x,
+			barca.position.z - isola.position.z).length()
+		check(dist >= 14.5, "la barca viene tenuta fuori dall'isola")
+
 	main.queue_free()
 	await process_frame

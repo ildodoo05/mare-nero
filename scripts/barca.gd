@@ -3,9 +3,9 @@ extends Node3D
 ## Il nodo radice fa solo yaw+posizione; il dondolio sta in ParteVisiva,
 ## cosi' il movimento resta piatto sull'acqua (y della radice fissa).
 
-const VEL_MAX := 9.0
+const VEL_MAX := 10.5
 const VEL_RETRO := -2.5
-const ACCEL := 6.0
+const ACCEL := 6.5
 const ATTRITO := 2.0
 const STERZO := deg_to_rad(50.0)
 
@@ -45,6 +45,20 @@ func muovi(delta: float, avanti: bool, indietro: bool, sinistra: bool, destra: b
 	# Avanti nel senso della barca: (0,0,-1) ruotato dello yaw.
 	var dir := Vector3(-sin(rotation.y), 0.0, -cos(rotation.y))
 	position += dir * velocita * delta
+
+	# Le isole sono cerchi nel piano: la barca viene spinta fuori dal raggio
+	# (niente fisica vera per ora, la barca e' un Node3D senza corpo).
+	if is_inside_tree():
+		for isola in get_tree().get_nodes_in_group("isole"):
+			var centro := (isola as Node3D).global_position
+			var raggio := float(isola.get_meta("raggio", 12.0)) + 2.0
+			var d := Vector2(position.x - centro.x, position.z - centro.z)
+			if d.length() < raggio:
+				if d.length() < 0.001:
+					d = Vector2.RIGHT
+				var spinta := d.normalized() * raggio
+				position.x = centro.x + spinta.x
+				position.z = centro.z + spinta.y
 
 	_tempo += delta
 	visiva.position.y = sin(_tempo * 1.1) * 0.18
