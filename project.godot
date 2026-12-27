@@ -1,0 +1,14 @@
+; Engine configuration file.
+; MARE NERO — Godot 4.8, GDScript. Vedi AGENTS.md e PIANO.md.
+
+config_version=5
+
+[application]
+
+config/name="MARE NERO"
+run/main_scene="res://scenes/main.tscn"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"

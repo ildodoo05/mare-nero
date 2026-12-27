@@ -1,0 +1,67 @@
+extends SceneTree
+## Test headless di fase 1: scena principale, pezzi della barca, movimento WASD
+## (via muovi(), che e' la stessa funzione che legge i tasti), telecamera.
+## Uso: godot --headless --path . --script res://tests/test_runner.gd
+## Exit code 1 se un controllo fallisce (gli errori di Godot da soli danno 0).
+
+var passed := 0
+var failed := 0
+
+
+func _initialize() -> void:
+	await run_tests()
+	print("Results: %d passed, %d failed" % [passed, failed])
+	quit(1 if failed > 0 else 0)
+
+
+func check(cond: bool, label: String) -> void:
+	if cond:
+		passed += 1
+	else:
+		failed += 1
+		push_error("FAIL %s" % label)
+
+
+func run_tests() -> void:
+	var scena: PackedScene = load("res://scenes/main.tscn")
+	check(scena != null, "main.tscn si carica")
+	if scena == null:
+		return
+	var main: Node = scena.instantiate()
+	root.add_child(main)
+	await process_frame
+	await process_frame
+
+	var oceano: Node = main.get_node_or_null("Mare/Oceano")
+	check(oceano != null and oceano.get("mesh") != null, "oceano presente con mesh")
+
+	var barca: Node3D = main.get_node_or_null("Barca")
+	check(barca != null, "barca presente")
+	if barca == null:
+		main.queue_free()
+		return
+	check(barca.get_node("ParteVisiva").get_child_count() >= 5,
+		"barca costruita in _ready (pezzi >= 5)")
+
+	# Avanti: W premuto per 2 secondi simulati -> la barca avanza verso -Z.
+	var z0 := barca.position.z
+	for i in 120:
+		barca.call("muovi", 1.0 / 60.0, true, false, false, false)
+	check(barca.position.z < z0 - 5.0, "la barca avanza con W")
+	check(float(barca.get("velocita")) > 5.0, "velocita' raggiunta con W")
+
+	# Sinistra: con velocita', A gira la prua verso sinistra (yaw positivo).
+	var yaw0 := barca.rotation.y
+	for i in 30:
+		barca.call("muovi", 1.0 / 60.0, true, false, true, false)
+	check(barca.rotation.y > yaw0 + 0.1, "la barca gira a sinistra con A")
+
+	# Telecamera: corrente, agganciata, lontana dalla barca.
+	var cam: Camera3D = main.get_node_or_null("Telecamera")
+	check(cam != null and cam.current, "telecamera presente e corrente")
+	if cam != null:
+		check(cam.global_position.distance_to(barca.global_position) > 5.0,
+			"telecamera segue a distanza dalla barca")
+
+	main.queue_free()
+	await process_frame
