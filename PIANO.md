@@ -55,6 +55,22 @@ Chi sviluppa: l'AI via tool MCP di Studio; gli umani provano in Play Solo / co-o
   Test in Play Solo: seduto al timone, 26 studs in ~3 s, assetto dritto,
   console pulita. Posto salvato (cloud, versione successiva alla v7).
 
+## Aggiornamento densità e correzioni (v1.2, salvata nel posto)
+
+- Isole densificate stile Black Flag: su ogni isola grande palme e alberi
+  cartoon da Creator Store (controllati: 0 script), cespugli, ciuffi,
+  rocce, accampamenti con focolare, rovine in vetta alla Grande,
+  tesori in caverna, nel cratere e sull'isolotto sud-est.
+- Skin pirata per i giocatori (script server `SkinPirata`): rimuove
+  Shirt/Pants dell'avatar, giacca rossa/pantaloni scuri via BodyColors,
+  cappello con fascia e sciarpa saldati alla testa. Verificata in Play.
+- Barca v4: comandi ammorbiditi (niente beccheggio indotto dall'autodiritto,
+  collisioni solo su scafo e sedili), stop morbido su fondale calcolato
+  su **tutto l'arcipelago** e sul molo (prima solo isola principale:
+  per questo andava a terra sulle isole nuove). Retest: seduto al timone
+  via RemoteEvent, 27 studs dritti, assetto verticale, arresto dolce
+  al bordo spiaggia, console pulita.
+
 ## Fasi successive (non ora)
 
 Commercio al porto, carichi di contrabbando, pattuglie/nemici,
