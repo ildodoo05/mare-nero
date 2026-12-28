@@ -40,6 +40,21 @@ Chi sviluppa: l'AI via tool MCP di Studio; gli umani provano in Play Solo / co-o
 - Screenshot del posto e della barca in navigazione; correzione difetti.
 - Salvataggio del posto su cloud a fine lavoro.
 
+## Aggiornamento arcipelago (v1.1, salvata nel posto)
+
+- 7 isole nuove oltre a quella del porto: una grande con montagna e
+  **caverna scavata** col tesoro all'ingresso, una col **cratere** e un
+  secondo tesoro sulla baia, una media tropicale, 4 isolotti sabbiosi.
+  Palmi/cespugli/rocce su tutte; oceano esteso a ±1020 studs.
+- Pirata decorativo (modello Creator Store, script `ChatProximity`
+  eliminato: dipendeva da un RemoteEvent esterno e bloccava il giocatore)
+  ancorato al porto; casse del tesoro ripulite (0 script).
+- Guida barca corretta: input WASD dal client via RemoteEvent
+  `BarcaInput`, convalidato dal server (pilota seduto al VehicleSeat);
+  autodiritto a segno corretto + stop morbido su fondale/molo.
+  Test in Play Solo: seduto al timone, 26 studs in ~3 s, assetto dritto,
+  console pulita. Posto salvato (cloud, versione successiva alla v7).
+
 ## Fasi successive (non ora)
 
 Commercio al porto, carichi di contrabbando, pattuglie/nemici,
