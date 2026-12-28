@@ -1,1 +1,14 @@
-{"mcp":{"sculta":{"type":"local","command":["npx","-y","-p","sculta-3d","sculta-mcp","--root","."],"enabled":true}}}
+{
+  "mcp": {
+    "sculta": {
+      "type": "local",
+      "command": ["npx", "-y", "-p", "sculta-3d", "sculta-mcp", "--root", "."],
+      "enabled": true
+    },
+    "roblox": {
+      "type": "local",
+      "command": ["cmd.exe", "/c", "%LOCALAPPDATA%\\Roblox\\mcp.bat"],
+      "enabled": true
+    }
+  }
+}

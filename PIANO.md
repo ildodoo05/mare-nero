@@ -1,68 +1,46 @@
-# MARE NERO — Piano di sviluppo
+# MARE NERO — Piano (versione Roblox Studio)
 
-Gioco 3D open world sul mare: pirati, navigazione, contrabbando.
-Multiplayer cooperativo in 2: **solo in futuro**, dopo un singleplayer giocabile.
-In questo passo non si scrive ancora il gioco: solo piano, regole e .gitignore.
+Gioco cooperativo di pirati e contrabbando in Roblox Studio, ispirato
+all'esplorazione nautica di Assassin's Creed Black Flag, stile cartone curato.
+Un solo posto/cloud experience. Due giocatori: stessa barca, ruoli diversi.
+Chi sviluppa: l'AI via tool MCP di Studio; gli umani provano in Play Solo / co-op.
 
-## Regole base
+## Stato
 
-- **Motore:** Godot 4.8 (stessa versione su entrambi i PC), linguaggio GDScript.
-- **Chi programma:** nessuno dei due umani. L'AI scrive e testa tutto il codice;
-  gli umani decidono come deve giocare bene e fanno da playtester.
-- **Git:** repo privato GitHub, lavori piccoli su branch separati, mai toccare
-  la stessa scena `.tscn` nello stesso momento (causa conflitti).
-- **Asset:** solo gratuiti con licenza verificata (preferibile CC0 o uso gratuito).
-  Per ogni asset esterno: nome, fonte e licenza scritti vicino all'asset.
-  Modelli semplici fatti con **Sculta (MCP)** ed esportati in `.glb`.
-- **Scene piccole e separate:** una scena = un pezzo (nave, mare, porto, isola).
-  La scena principale le mette insieme, non contiene tutto il gioco.
+- Posto: "Esperienza senza titolo" (placeId 105336393807783), vuoto.
+- `Workspace.AuthorityMode = Server` (Server Authority ON, confermato dall'utente).
+- Logica di gioco sul server; niente gameplay nei LocalScript salvo input/effetti.
 
-## Strumenti verificati il 27/12/2026
+## Prima versione (solo questo)
 
-| Strumento | Stato |
-|---|---|
-| Godot | 4.8.stable via WinGet — **non è nel PATH**: il comando `godot` non funziona, usare l'exe completo (percorso in AGENTS.md) |
-| Git | 2.56.1.windows.2 |
-| GitHub CLI (`gh`) | 2.108.0, accesso `ildodoo05` con permessi `repo` |
-| Node / npm / npx | v26.15.1 / 11.21.3 — servono per Sculta |
-| Sculta (MCP) | configurato in `opencode.json` (pacchetto `sculta-3d` 0.5.1), test di lettura OK |
-| Python | 3.12.10 (presente, non serve al gioco) |
-| Blender | **non installato** — non serve: modelli semplici li fa Sculta |
+1. **Mondo** — Terrain con oceano (Water), una grande isola: spiaggia,
+   collina/plateau, giungla (palme e alberi), un piccolo porto (molo, casse,
+   barili, lanterne). Cielo, nuvole soffici (modelli), Atmosphere + luci curate
+   (Bloom/SunRays/ColorCorrection vivaci), ora diurna.
+2. **Barca** — modello del Creator Store (controllato: script rimossi se
+   sospetti/inutili), galleggia sull'acqua, VehicleSeat di guida + un Seat
+   passeggero per il secondo giocatore. Guida server-authoritative:
+   il server legge Steer/Throttle del VehicleSeat e muove l'assieme barca
+   (velocità in avanti + virata proporzionale), y ancorata al livello del mare
+   con piccolo beccheggio/rollio. Assieme di proprietà del server.
+3. **Multiplayer** — struttura pronta per 2 giocatori sulla stessa barca;
+   join/leave gestiti dal server. Commercio/contrabbando/missioni: fasi dopo.
 
-Exe Godot di questo PC (per i test headless):
-`Godot_v4.8-stable_win64_console.exe` nella cartella WinGet
-`GodotEngine.GodotEngine_...` (percorso completo in AGENTS.md).
-L'amico deve installare **la stessa versione 4.8** prima di aprire il progetto.
+## Regole di sicurezza per i modelli
 
-## Fasi (ognuna giocabile da sola)
+- Solo modelli gratuiti del Creator Store.
+- Ogni modello inserito viene ispezionato: vanno elencati i suoi Script.
+- Script sospetti, con require esterni, http o non necessari: **eliminati**
+  prima dell'uso. Restano solo gli script nostri, scritti e controllati qui.
 
-0. **Setup (questa fase)** — piano, regole, `.gitignore`. Nessuna scena di gioco.
-1. **Prototipo nave** — mare aperto piccolo, 1 isola, la nave va avanti/gira.
-   Nessun combattimento, nessun commercio. Domanda: "si muove bene?"
-2. **Porto e commercio** — attracco, compra/vendi merce (anche contrabbando),
-   stiva e soldi. Domanda: "il giro compra→vendi diverte?"
-3. **Pericolo** — 1 nave pattuglia e/o 1 nave pirata semplice, cannone di base,
-   danni alla nave. Domanda: "si rischia qualcosa?"
-4. **Missione contrabbando** — consegna un carico vietato entro un tempo,
-   guadagno alto se non ti beccano. È il cuore del gioco.
-5. **Cooperativo (fine, solo se 1–4 funzionano)** — 2 giocatori, ruoli sulla
-   stessa nave (chi guida, chi spara, chi carica). Si decide allora come:
-   prima il singleplayer deve reggere da solo.
+## Verifica della prima versione
 
-Carte / mappe grandi, salvamenti, audio e storia: dopo, solo se servono
-alla fase corrente. Niente multiplayer "tanto per prepararlo prima".
+- Play Solo in Studio: spawn al porto, salire in barca, guidare (WASD),
+  secondo posto presente, contorno isola senza errori in console.
+- Screenshot del posto e della barca in navigazione; correzione difetti.
+- Salvataggio del posto su cloud a fine lavoro.
 
-## Struttura prevista (si crea dalla fase 1)
+## Fasi successive (non ora)
 
-```
-project.godot
-scenes/            # main.tscn + una scena per pezzo: nave, porto, isola...
-scripts/           # un .gd per scena
-assets/models/     # .glb da Sculta (sorgenti Sculta tenuti nel repo)
-assets/external/   # asset gratuiti esterni, con fonte+licenza
-```
-
-## Prossimo passo
-
-Approvare questo piano → poi (fase 1) creare `project.godot` e la prima
-scena minuscola: mare + nave che si muove, collaudata in headless.
+Commercio al porto, carichi di contrabbando, pattuglie/nemici,
+altre isole, ciclo giorno completo. Niente di tutto questo nella v1.
