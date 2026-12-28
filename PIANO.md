@@ -71,6 +71,24 @@ Chi sviluppa: l'AI via tool MCP di Studio; gli umani provano in Play Solo / co-o
   via RemoteEvent, 27 studs dritti, assetto verticale, arresto dolce
   al bordo spiaggia, console pulita.
 
+## Aggiornamento v1.3 (feedback giocatore, salvata nel posto)
+
+- Barca sostituita con shoop/sailboat morbida da Creator Store
+  ("Sailboat / Sloop", 195 parti, 0 script; scartate Black Star e
+  Big Swallow: enormi, centinaia di parti/script). Sedile pilota
+  **Seat normale** (niente barra velocita' del VehicleSeat) sul cassero
+  di poppa, in asse col timone; passeggero accanto.
+- Movimento via vincoli fisici (LinearVelocity/AngularVelocity) invece
+  di velocita' impostate a ogni frame: niente tremolio, autodiritto
+  dolce. Test: dritta a nord, assetto verticale, console pulita.
+- Terreno riscritto in un'unica funzione continua su ±1020 studs:
+  via gli scalini quadrati nell'acqua. Caverna e laghetto nel cratere
+  mantenuti. Abeti cartoon rimossi; densita' tropicale molto alta
+  (palme, alberi a chioma tonda, cespugli, mound, rocce, accampamenti,
+  rovine, tesori in caverna/cratere/isolotto/giungla principale).
+- Skin pirata v3: via Shirt/Pants dell'avatar, BodyColors rossi/scuri,
+  cappello con fascia, sciarpa, seduto verificato in Play.
+
 ## Fasi successive (non ora)
 
 Commercio al porto, carichi di contrabbando, pattuglie/nemici,
