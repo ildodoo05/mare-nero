@@ -1,70 +1,101 @@
 # MARE NERO — Piano arcipelago (Roblox)
 
-Gioco cooperativo di pirati e contrabbando, stile cartone curato, ispirato
-all'esplorazione di Assassin's Creed Black Flag. Due giocatori, stessa barca.
-Logica importante sul server (`AuthorityMode = Server`, script server).
-Modelli solo gratuiti del Creator Store, **tutti gli script dei modelli
-controllati ed eliminati** se superflui/sospetti (restano solo i nostri).
+Gioco cooperativo pirati/contrabbando, cartone curato, ispirazione
+Assassin's Creed Black Flag. Logica sul server (`AuthorityMode = Server`).
+Modelli solo gratuiti del Creator Store, script controllati ed eliminati
+se superflui/sospetti. Si costruisce **un'isola alla volta**, verificando
+a piedi con screenshot a ogni zona; dopo il villaggio: STOP per OK.
 
-## Mappa dell'arcipelago (16 isole)
+## Mappa dell'arcipelago (16 isole, una alla volta)
 
-| # | Isola | Dimensione / tema | Cosa contiene |
-|---|---|---|---|
-| 1 | **Isla Grande** (partenza) | ~2000×2000 studs, vulcanica/giungla | Porto-villaggio nella baia sud, montagna+vetta con rovine, giungla fitta, fiume con cascate, 2 caverne, spiagge nascoste, caccia al tesoro |
-| 2 | Isola del Cratere | grande, vulcano spento | Cratere con laghetto, tesoro, pendii rocciosi |
-| 3 | Isola della Caverna | media, scogliere | Grande caverna marina attraversabile in barca e a piedi |
-| 4 | Isola dei Mercanti | media, pianeggiante | Porto commerciale, magazzini, mercato ( cases future) |
-| 5 | Isola delle Rovine | media, antica | Tempio diroccato, tombe, tesoro custodito |
-| 6 | Isola della Giungla | media, fitta | Foresta impenetrabile, villaggio indigeno, fiume interno |
-| 7 | Isola del Relitto | media | Galeone incagliato esplorabile, bottino |
-| 8 | Isola delle Tempeste | grande, rocciosa | Scogliere, grotte ventose, faro da riparare (quest futura) |
-| 9 | Isola delle Palme | piccola | Cay sabbiosa con palme e 1 tesoro sotto la sabbia |
-| 10 | Isola del Faro | piccola | Faro funzionante, scogliera, punto panoramico |
-| 11 | Isola dei Pirati | media, ex covo | Fortezza diroccata, prigione, bottino dei pirati |
-| 12 | Isola del Deserto | media, arida | Dune, oasi, tempio nel deserto |
-| 13 | Isola dei Geyser | piccola, vulcanica viva | Sorgenti calde, pozze ribollenti |
-| 14 | Isola delle Nebbie | grande, nebbiosa | Foresta bassa, grotte, segreti nella nebbia |
-| 15 | Isola del Tesoro (finale) | media, fortificata | Fortezza finale, tesoro leggendario (endgame) |
-| 16 | Isolotti di passaggio | 4-6 micro cay | Soste, acqua dolce, piccoli segreti |
-
-Si costruisce **un'isola alla volta** (prima la #1), con verifica in Play
-e screenshot a ogni tappa. Le altre si creano solo dopo l'OK del giocatore.
+| # | Isola | Tema |
+|---|---|---|
+| 1 | **Isla Grande** (partenza, in costruzione) | ~2000×2000, montagna/giungla/fiume/caverne/villaggio |
+| 2 | Isola del Cratere | vulcano spento, laghetto, tesoro |
+| 3 | Isola della Caverna | caverna marina attraversabile in barca |
+| 4 | Isola dei Mercanti | porto commerciale, mercato |
+| 5 | Isola delle Rovine | tempio antico, tombe |
+| 6 | Isola della Giungla | foresta fitta, fiume interno |
+| 7 | Isola del Relitto | galeone incagliato esplorabile |
+| 8 | Isola delle Tempeste | scogliere, faro da riparare |
+| 9 | Isola delle Palme | piccola cay con tesoro |
+| 10 | Isola del Faro | faro funzionante, belvedere |
+| 11 | Isola dei Pirati | fortezza diroccata, prigione |
+| 12 | Isola del Deserto | dune, oasi, tempio |
+| 13 | Isola dei Geyser | sorgenti calde |
+| 14 | Isola delle Nebbie | nebbia, grotte, segreti |
+| 15 | Isola del Tesoro | fortezza finale, endgame |
+| 16 | Isolotti di passaggio | 4-6 micro cay di sosta |
 
 ## Isla Grande — mappa delle zone (coordinate: centro 0,0; nord = −Z)
 
-Superficie ~2000×2000 studs (raggio costa ≈ 950), un giro completo della
-costa a piedi ≈ 6000 studs: a piedi/cavallo di Roblox sono 25-40 minuti.
+Unica forma di terreno naturale (funzione di altezza continua):
+costa irregolare per settore (spiagge dolci a sud/ovest, **scogliere
+solo a est/nord**), pendii graduali, cresta nord-ovest con vetta a
+≈+300 studs, collina est, lago di montagna a (−150,−450) a quota ≈144.
 
-- **Baia del Porto (sud, z≈+800)** — villaggio di capanne di legno dal
-  Creator Store, molo, casse/barili, lanterne, spawn giocatori, pirata NPC,
-  barca ormeggiata. È la base sicura e il punto di partenza.
-- **Giungla fitta (ovest e centro-ovest)** — centinaia di palme/alberi da
-  Creator Store, cespugli e rocce: da dentro non si vede l'altra sponda.
-- **Montagna centrale-nord (vetta ≈ +230 studs)** — pendii rocciosi,
-  sentiero a zigzag dalla giungla, **rovine** e punto panoramico in cima
-  (si vede tutto l'arcipelago a est), tesoro della vetta.
-- **Fiume (dal lago di montagna a ~+85, scende a sud-est)** — canale
-  scavato nel terreno, 3 cascate con schiuma alla base, pozze balneabili,
-  guadi; lungo il fiume un sentiero con 3 indizi per la caccia al tesoro.
-- **Caverna principale (ingresso nella cala est a ≈(+760, −140))** —
-  tunnel tortuoso di ~250 studs fino a una camera interna con tesoro;
-  uscita nord in una spiaggia nascosta. Verificata percorribile a piedi.
-- **Caverna marina (nord, ≈(+180, −880))** — grotta sul livello del mare
-  con spiaggetta interna e piccolo tesoro.
-- **Scogliere (est e nord-est)** — pareti rocciose a picco, cala nascosta.
-- **Spiagge nascoste (ovest)** — caletta raggiungibile solo da mare o
-  dal sentiero nella giungla, con relitto di barca e bottino.
-- **Caccia al tesoro (collegata)** — 5 tappe con indizi fisici sul posto:
+- **Baia del Porto (sud, z≈+750..900)** — unica zona pianeggiante:
+  villaggio (15+ case diverse, taverna, mercato, chiesa, strade di
+  sabbia), molo in legno verso sud, spawn giocatori, barca ormeggiata
+  a est del molo. Base sicura.
+- **Spiaggia annulare** tutto attorno all'isola, più profonda a sud.
+- **Giungla fitta (ovest + centro)** — centinaia di palme/alberi da
+  Creator Store in nuclei fitti, cespugli e rocce: da dentro non si
+  vede l'altra sponda. Due accampamenti.
+- **Montagna nord-ovest** — vetta con rovine e bandiera (punto
+  panoramico), sentiero a zigzag dal lago.
+- **Fiume (lago → sud-est → mare)** — valle scavata nella funzione di
+  altezza, 6 salti/cascate con schiuma, guadi e pozze; il sentiero
+  del fiume è la prima tappa della caccia.
+- **Caverna principale** — ingresso sulla spiaggia della cala est
+  (≈(+800,−140)), tunnel in salita fino alla camera del tesoro
+  (≈(300,−360)); uscita/calo verificati a piedi, niente vicoli ciechi.
+- **Grotta marina nord** — ingresso dal mare a (180,−880), camera con
+  piccolo tesoro, raggiungibile in barca o a nuoto.
+- **Cala ovest nascosta** — spiaggetta con relitto/bottino, sentiero
+  stretto nella giungla oppure sbarco dal mare.
+- **Caccia al tesoro collegata** — indizi fisici sul posto:
   1) pirata NPC al porto → 2) cascate del fiume → 3) rovine in vetta →
-  4) caverna principale → 5) spiaggia nascosta ovest (tesoro finale).
-  Ogni tappa: una cassa o un oggetto-indizio da trovare esplorando.
+  4) caverna principale → 5) cala ovest (tesoro finale).
+
+## Sentieri (tutti raggiungibili a piedi dal porto)
+
+1. Porto → cala est → ingresso caverna (lungo costa est)
+2. Porto → giungla ovest → lago → vetta nord-ovest
+3. Porto → cala ovest nascosta (giungla)
+4. Porto ↔ fiume: risalita alle cascate fino al lago
 
 ## Tecnica
 
-- Terrain scolpito con Fill* (strati e palle) + carve per caverne/fiume;
-  `StreamingEnabled` attivo, oceano fino ai bordi del Terrain (±1020).
-- Vegetazione: modelli Creator Store verificati (palme/alberi), clonati
-  in centinaia di esemplari; niente alberi a pallina di parti, niente
-  nuvole a sfera (oggetto **Clouds** sotto Terrain).
-- Verifica a piedi in Play a ogni tappa (spawn, giungla, caverna, vetta)
-  con screenshot; salvataggio del posto a fine isola, poi STOP in attesa OK.
+- Terrain: `WriteVoxels` a fette da **ùn'unica funzione di altezza**
+  (niente cupole/dischi/gradoni), caverne scavate a tunnel nel voxel
+  già scritto, `StreamingEnabled` ON, oceano fino a ±1020.
+- Edifici: fondamenta interrate di 0,3 studs su terreno spianato per
+  plot; verifica quote con lettura voxel (raycast) a ogni edificio.
+- Vita: NPC con `PathfindingService` (Humanoid) e bubble chat,
+  mercanti al mercato, animali che girano nel recinto, uccelli in
+  orbita sulla baia, suoni (oceano), fumo dai camini, lanterne.
+- Vegetazione: modelli Creator Store verificati (palme/alberi/cespugli),
+  **niente abeti**, niente nuvole a sfera (**Clouds** sotto Terrain).
+- Verifica: ogni zona percorsa col personaggio in Play + screenshot
+  da vicino e dall'alto; salvataggio del posto a fine tappa.
+
+## Stato costruzione (Isla Grande)
+
+- [x] Terreno continuo unico (niente cupole/dischi/cuciture): costa
+  irregolare per settore, pendii graduali, scogliere a est/nord,
+  fiume scavato nella funzione di altezza con 6 cascate, lago di
+  montagna, plateau del villaggio, cala ovest e cala est scavate,
+  caverna principale (ingresso cala est → camera con tesoro) e
+  grotta marina nord scavate nel voxel.
+- [x] Villaggio nella baia sud: 13 case + taverna + chiesa (torre,
+  croce, vetrata), mercato con 4 bancarelle, strade di sabbia,
+  molo nuovo con casse/barili/lanterne, barca ormeggiata a est,
+  fondamenta verificate sulle quote reali (case affondate corrette).
+- [x] Vita al villaggio: 3 camminatori su PathfindingService lungo le
+  strade, 2 mercanti e NPC che parlano (ProximityPrompt + bubble chat),
+  2 maiali nel recinto che gironzolano, 4 uccelli in orbita sulla baia,
+  suono oceano al molo, fumo dai camini, lanterne accese.
+- [x] StreamingEnabled attivo; nuvole = oggetto Clouds sotto Terrain.
+- [ ] Prossime tappe (dopo OK): giungla fitta completa, relitto nella
+  cala ovest, dettagli caverne/fiume, poi le altre 15 isole.
